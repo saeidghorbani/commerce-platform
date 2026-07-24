@@ -24,6 +24,7 @@ Allow users to securely access the application.
 
 ### MVP
 
+- Register with name, email, password and confirm password
 - Login with email and password
 - Logout
 - User session management
