@@ -1,10 +1,12 @@
 import { Button } from "@/shared/components/ui/button";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex min-h-svh items-center justify-center">
-      <h1>This is the home page</h1>
-      <Button>Click me</Button>
-    </div>
+    <main className="flex min-h-svh items-center justify-center">
+      <Link href="/register">
+        <Button>Go To Register Page</Button>
+      </Link>
+    </main>
   );
 }
