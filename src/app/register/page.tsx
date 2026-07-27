@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@/shared/components/ui/input";
-import { ChangeEvent, SubmitEvent, useState } from "react";
+import { ChangeEvent, SubmitEvent, useState, useTransition } from "react";
 import { EyeOffIcon, EyeIcon } from "lucide-react";
 import {
   InputGroup,
@@ -15,6 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { register } from "@/features/authentication/actions/register";
+import { RegisterSchema } from "@/features/authentication/validations/register-schema";
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -23,19 +25,35 @@ export default function Register() {
     password: "",
     confirmPassword: "",
   });
+
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    // const formData = new FormData(e.currentTarget);
-    // console.log({ e, formData, email: formData.get("email"), form });
-  };
+  const [isPending, startTransition] = useTransition();
 
   const handleFormChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const { error, data, success } = RegisterSchema.safeParse(form);
+    if (!success) {
+      setErrors(error.flatten().fieldErrors);
+      return;
+    }
+
+    startTransition(async () => {
+      const response = await register(data);
+      if (!response.success) {
+        alert("Error Occurred");
+        return;
+      }
+    });
   };
 
   return (
@@ -53,6 +71,11 @@ export default function Register() {
               onChange={handleFormChange}
               placeholder="Name..."
             />
+            {errors.name?.map((error) => (
+              <p key={error} className="text-sm text-destructive">
+                {error}
+              </p>
+            ))}
 
             <Input
               name="email"
@@ -60,6 +83,11 @@ export default function Register() {
               onChange={handleFormChange}
               placeholder="Email..."
             />
+            {errors.email?.map((error) => (
+              <p key={error} className="text-sm text-destructive">
+                {error}
+              </p>
+            ))}
 
             <InputGroup>
               <InputGroupInput
@@ -76,6 +104,11 @@ export default function Register() {
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </InputGroupAddon>
             </InputGroup>
+            {errors.password?.map((error) => (
+              <p key={error} className="text-sm text-destructive">
+                {error}
+              </p>
+            ))}
 
             <InputGroup>
               <InputGroupInput
@@ -92,9 +125,14 @@ export default function Register() {
                 {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
               </InputGroupAddon>
             </InputGroup>
+            {errors.confirmPassword?.map((error) => (
+              <p key={error} className="text-sm text-destructive">
+                {error}
+              </p>
+            ))}
 
-            <Button type="submit" className="w-full mt-5">
-              Create Account
+            <Button type="submit" className="w-full mt-5" disabled={isPending}>
+              {isPending ? "Creating..." : " Create Account"}
             </Button>
           </form>
         </CardContent>
