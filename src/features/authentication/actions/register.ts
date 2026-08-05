@@ -27,6 +27,7 @@ export async function register(data: unknown): Promise<RegisterResult> {
   // hash password
 
   // save user
+  await new Promise((resolve) => setTimeout(resolve, 2000));
 
   users.push(data as User);
 

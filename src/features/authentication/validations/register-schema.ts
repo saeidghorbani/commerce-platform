@@ -1,17 +1,5 @@
 import * as z from "zod";
-// const registerSchema = z.object({
-//   name: z.string(),
-//   email: z.email(),
-//   password: z
-//     .string()
-//     .min(8, "At least 8 characters")
-//     .max(32, "At most 32 characters"),
-//   confirmPassword: z
-//     .string()
-//     .min(8, "At least 8 characters")
-//     .max(32, "At most 32 characters"),
 
-// });
 const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[ !"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]).{8,32}$/;
 
@@ -23,7 +11,7 @@ export const RegisterSchema = z
       .min(2, "Name must be at least 2 characters")
       .max(50),
 
-    email: z.email(),
+    email: z.email("Invalid email"),
 
     password: z
       .string()
@@ -38,3 +26,5 @@ export const RegisterSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match",
   });
+
+export type RegisterSchemaType = z.infer<typeof RegisterSchema>;

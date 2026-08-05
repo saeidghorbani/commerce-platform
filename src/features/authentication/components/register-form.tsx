@@ -1,13 +1,9 @@
 "use client";
 
-import { Input } from "@/shared/components/ui/input";
-import { ChangeEvent, SubmitEvent, useState, useTransition } from "react";
-import { EyeOffIcon, EyeIcon } from "lucide-react";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/shared/components/ui/input-group";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -15,47 +11,45 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/components/ui/input-group";
 import { register } from "@/features/authentication/actions/register";
-import { RegisterSchema } from "@/features/authentication/validations/register-schema";
+import {
+  RegisterSchema,
+  RegisterSchemaType,
+} from "@/features/authentication/validations/register-schema";
 
 export default function RegisterForm() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  const [errors, setErrors] = useState<Record<string, string[]>>({});
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [isPending, startTransition] = useTransition();
+  const {
+    register: registerField,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterSchemaType>({
+    resolver: zodResolver(RegisterSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
 
-  const handleFormChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  const onSubmit = async (data: RegisterSchemaType) => {
+    const response = await register(data);
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const { error, data, success } = RegisterSchema.safeParse(form);
-    if (!success) {
-      setErrors(error.flatten().fieldErrors);
+    if (!response.success) {
+      alert("Error Occurred");
       return;
     }
 
-    startTransition(async () => {
-      const response = await register(data);
-      if (!response.success) {
-        alert("Error Occurred");
-        return;
-      }
-
-      alert("Account Created Successfully");
-    });
+    alert("Account Created Successfully");
   };
 
   return (
@@ -66,75 +60,73 @@ export default function RegisterForm() {
         </CardHeader>
 
         <CardContent>
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <Input
-              name="name"
-              value={form.name}
-              onChange={handleFormChange}
-              placeholder="Name..."
-            />
-            {errors.name?.map((error) => (
-              <p key={error} className="text-sm text-destructive">
-                {error}
-              </p>
-            ))}
+          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+            <div>
+              <Input placeholder="Name..." {...registerField("name")} />
+              {errors.name && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.name.message}
+                </p>
+              )}
+            </div>
 
-            <Input
-              name="email"
-              value={form.email}
-              onChange={handleFormChange}
-              placeholder="Email..."
-            />
-            {errors.email?.map((error) => (
-              <p key={error} className="text-sm text-destructive">
-                {error}
-              </p>
-            ))}
+            <div>
+              <Input placeholder="Email..." {...registerField("email")} />
+              {errors.email && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
 
-            <InputGroup>
-              <InputGroupInput
-                name="password"
-                value={form.password}
-                onChange={handleFormChange}
-                type={showPassword ? "text" : "password"}
-                placeholder="Password..."
-              />
-              <InputGroupAddon
-                align="inline-end"
-                onClick={() => setShowPassword((p) => !p)}
-              >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </InputGroupAddon>
-            </InputGroup>
-            {errors.password?.map((error) => (
-              <p key={error} className="text-sm text-destructive">
-                {error}
-              </p>
-            ))}
+            <div>
+              <InputGroup>
+                <InputGroupInput
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password..."
+                  {...registerField("password")}
+                />
 
-            <InputGroup>
-              <InputGroupInput
-                name="confirmPassword"
-                value={form.confirmPassword}
-                onChange={handleFormChange}
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm Password..."
-              />
-              <InputGroupAddon
-                align="inline-end"
-                onClick={() => setShowConfirmPassword((p) => !p)}
-              >
-                {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </InputGroupAddon>
-            </InputGroup>
-            {errors.confirmPassword?.map((error) => (
-              <p key={error} className="text-sm text-destructive">
-                {error}
-              </p>
-            ))}
+                <InputGroupAddon
+                  align="inline-end"
+                  onClick={() => setShowPassword((p) => !p)}
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </InputGroupAddon>
+              </InputGroup>
 
-            <Button type="submit" className="w-full mt-5" disabled={isPending}>
-              {isPending ? "Creating..." : " Create Account"}
+              {errors.password && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <InputGroup>
+                <InputGroupInput
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm Password..."
+                  {...registerField("confirmPassword")}
+                />
+
+                <InputGroupAddon
+                  align="inline-end"
+                  onClick={() => setShowConfirmPassword((p) => !p)}
+                >
+                  {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </InputGroupAddon>
+              </InputGroup>
+
+              {errors.confirmPassword && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            <Button className="w-full" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create Account"}
             </Button>
           </form>
         </CardContent>
