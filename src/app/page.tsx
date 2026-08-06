@@ -1,3 +1,4 @@
+import LogoutButton from "@/features/authentication/components/logout-button";
 import { Button } from "@/shared/components/ui/button";
 import Link from "next/link";
 
@@ -12,6 +13,8 @@ export default function Home() {
       <Link href="/login">
         <Button>Go To Login Page</Button>
       </Link>
+
+      <LogoutButton />
     </main>
   );
 }

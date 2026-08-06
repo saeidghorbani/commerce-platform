@@ -1,5 +1,6 @@
 "use server";
 
+import { delay } from "@/shared/lib/utils";
 import { RegisterResult } from "../types/register-result";
 import { RegisterSchema } from "../validations/register-schema";
 
@@ -27,7 +28,7 @@ export async function register(data: unknown): Promise<RegisterResult> {
   // hash password
 
   // save user
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await delay(2);
 
   users.push(data as User);
 

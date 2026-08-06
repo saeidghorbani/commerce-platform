@@ -10,6 +10,7 @@ export default function LoginForm() {
   const initialState = { success: false, message: "" };
 
   const [state, formAction, isPending] = useActionState(login, initialState);
+  console.log({ state });
 
   return (
     <div className="h-dvh w-dvw flex justify-center align-center p-5">
