@@ -1,10 +1,10 @@
 # Architecture Overview
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 **Status:** Approved
 
-**Last Updated:** 1405/04/29 (2026-07-20)
+**Last Updated:** 1405/09/19 (2026-12-10)
 
 **Author:** Saeid Ghorbani
 
@@ -75,6 +75,75 @@ The application is organized around business features rather than technical laye
 Each feature owns its own components, hooks, services, validation, types, and related code whenever possible.
 
 This structure improves scalability, maintainability, and feature isolation.
+
+---
+
+# Folder Structure
+
+## Decision
+
+The shop, the admin panel, and authentication live in a single application on a single domain. They are separated using Next.js Route Groups, each with its own layout:
+
+- `(auth)`: login and registration
+- `(shop)`: shop, cart, checkout, and customer account
+- `(admin)`: admin panel under `/admin`
+
+Route Groups do not affect URLs. The `app/` directory contains routing only; business code lives in `features/`.
+
+app/
+├── (auth)/ # minimal layout
+│ ├── login/
+│ └── register/
+├── (shop)/ # shop layout (header, footer, cart)
+│ ├── page.tsx # / (shop home)
+│ ├── shop/ # product listing
+│ ├── product/[slug]/
+│ ├── cart/
+│ ├── checkout/ # login required
+│ │ ├── success/
+│ │ └── failed/
+│ └── account/ # login required
+│ ├── profile/
+│ ├── orders/
+│ └── addresses/
+├── (admin)/
+│ └── admin/ # admin layout (sidebar), admin role required
+│ ├── products/
+│ ├── orders/
+│ └── users/
+├── api/ # Route Handlers
+│ └── payment/callback/ # payment gateway return endpoint (later)
+├── not-found.tsx
+└── error.tsx
+
+features/ # auth, products, cart, checkout, orders, account, admin
+shared/ # common UI components, utils, types
+
+## Access Control
+
+| Zone          | Who                | Routes                                                          |
+| ------------- | ------------------ | --------------------------------------------------------------- |
+| Public        | Everyone           | `/`, `/shop`, `/product/[slug]`, `/cart`, `/login`, `/register` |
+| Authenticated | Any logged-in user | `/account/*`, `/checkout/*`                                     |
+| Admin         | Role `admin` only  | `/admin/*`                                                      |
+
+- There is a single user model and a single login system. Admin is a regular user with the `admin` role, so an admin can also have an account, a cart, and place orders.
+- Roles for now: `admin` and `customer`.
+- Authentication for now: username and password form only.
+- The cart is public. Login is mandatory at checkout.
+- A logged-in user visiting `/login` or `/register` is redirected to `/account`.
+- Middleware only redirects as a first layer. Every Route Handler and Server Action must verify authentication and role on the server itself, since middleware alone does not protect direct API calls.
+- The admin panel is excluded from search engines (`noindex` and `robots.txt`).
+
+## Reason
+
+A single domain with route-based separation is the standard approach for Next.js shops (similar to WordPress with WooCommerce and `/wp-admin`) and avoids the deployment, CORS, and shared-authentication complexity of subdomains.
+
+Separate layouts per Route Group keep the shop, admin panel, and auth pages visually independent. Access rules are enforced by roles and server-side checks, not by URL separation.
+
+A dedicated landing page is deferred. The home page acts as the shop showcase for now, and a landing page can be added later with a single `page.tsx`.
+
+Legal and content pages (`about`, `contact`, `faq`, `terms`, `privacy`, `shipping`, `returns`) will be added inside `(shop)` before launch.
 
 ---
 
@@ -150,8 +219,7 @@ Testing strategy and CI/CD pipeline will be introduced after the first functiona
 
 The following topics will be documented as the project evolves:
 
-- Folder Structure
-- Authentication Architecture
+- Authentication Architecture (session mechanism, password storage, token strategy)
 - Backend Architecture
 - API Design
 - Database Design
