@@ -22,10 +22,13 @@ import {
   RegisterSchema,
   RegisterSchemaType,
 } from "@/features/authentication/validations/register-schema";
+import { useRouter } from "next/navigation";
 
 export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const router = useRouter();
 
   const {
     register: registerField,
@@ -50,6 +53,8 @@ export default function RegisterForm() {
     }
 
     alert("Account Created Successfully");
+
+    router.push("/login");
   };
 
   return (
